@@ -1,0 +1,257 @@
+.report {
+  margin: auto;
+  width: min(1120px, 94%);
+  padding: 34px 0 60px;
+  color: #17223c;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.top,
+.actions,
+.report button,
+.row > div,
+.summary span,
+.tip h3,
+.score,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.top,
+.notice {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.report h1 {
+  font-size: 26px;
+  font-weight: 730;
+  letter-spacing: -0.04em;
+  margin-bottom: 5px;
+}
+.report h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+.report p,
+.report small {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #667389;
+}
+.report small {
+  display: block;
+  font-weight: 450;
+  font-size: 12px;
+}
+.report button {
+  background: white;
+  border: 1px solid #dde3ed;
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s;
+  gap: 7px;
+}
+.report button:hover {
+  filter: brightness(0.96);
+}
+.report button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.report button.primary {
+  background: #315efb;
+  color: white;
+  border-color: #315efb;
+}
+.report section {
+  background: white;
+  border: 1px solid #e2e7f0;
+  border-radius: 17px;
+  box-shadow: 0 3px 10px #13296204;
+  padding: 24px 28px;
+}
+.summary,
+.grid {
+  display: grid;
+  gap: 18px;
+}
+.summary {
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  margin: 24px 0 18px;
+  align-items: center;
+}
+.summary > div + div {
+  border-left: 1px solid #e6ebf3;
+  padding-left: 18%;
+}
+.score {
+  gap: 18px;
+  font-weight: 650;
+}
+.ring {
+  display: grid;
+  place-items: center;
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  transform: rotate(-25deg);
+}
+.ring strong {
+  background: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 33px;
+  width: 79px;
+  height: 79px;
+  color: #315efb;
+  transform: rotate(25deg);
+}
+.summary span {
+  font-size: 13px;
+  color: #51617a;
+  font-weight: 550;
+  gap: 6px;
+}
+.summary svg {
+  width: 16px;
+  color: #7786a2;
+}
+.summary b {
+  font-size: 27px;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+.summary em {
+  font-size: 14px;
+  font-weight: 500;
+  font-style: normal;
+}
+.grid {
+  grid-template-columns: 1.45fr 1fr;
+}
+.row + .row {
+  margin-top: 12px;
+}
+.row > div {
+  font-size: 13px;
+  font-weight: 610;
+}
+.track {
+  width: clamp(100px, 60%, 360px);
+  margin-left: auto;
+  background: #edf1fa;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.track > div {
+  height: 7px;
+  background: #5275fd;
+  border-radius: 5px;
+}
+.row b {
+  text-align: right;
+  width: 30px;
+  font-size: 15px;
+}
+.row p {
+  font-size: 12px;
+}
+.tip {
+  padding: 10px 0 18px;
+}
+.tip h3 {
+  font-weight: 660;
+  margin-bottom: 8px;
+}
+.tip svg {
+  color: #0aa582;
+}
+.tip:nth-child(3) svg {
+  color: #ed932e;
+}
+.tip:last-child {
+  background: #f1f5ff;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 8px;
+}
+.tip:last-child svg,
+.tip:last-child h3 {
+  color: #315efb;
+}
+.tip p {
+  line-height: 1.9;
+  color: #4f5e76;
+}
+.log,
+.notice {
+  margin: 18px 0;
+}
+.log .top {
+  margin-bottom: 20px;
+}
+.log button {
+  border: none;
+  color: #596884;
+  padding: 8px 12px;
+}
+.log button[aria-pressed="true"] {
+  background: #edf3ff;
+  color: #315efb;
+}
+.log > div + div {
+  display: grid;
+  grid-template-columns: 56px 78px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #edf1f8;
+  line-height: 1.8;
+  font-size: 13px;
+}
+.log time {
+  color: #687891;
+}
+@media (max-width: 920px) {
+  .summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .summary > div:nth-child(3) {
+    padding-left: 0;
+    border: none;
+  }
+}
+@media (max-width: 600px) {
+  .report section {
+    padding: 18px;
+  }
+  .summary {
+    grid-template-columns: 1fr;
+  }
+  .summary > div + div {
+    padding-left: 0;
+    border: none;
+  }
+  .report button {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .track {
+    width: 44%;
+  }
+  .log > div + div {
+    display: block;
+  }
+  .log strong {
+    margin: 0 8px;
+  }
+}
