@@ -3,6 +3,8 @@ import { guard } from "@/lib/guard";
 import { settingsSchema } from "@/lib/model";
 import { sessionConfig } from "@/lib/prompt";
 
+const enableDelegation = false;
+
 const offer = z.strictObject({
   sdp: z
     .string()
@@ -40,10 +42,7 @@ export async function POST(request: Request) {
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),
       cache: "no-store",
       body: JSON.stringify({
-        session: sessionConfig(
-          input.data.settings,
-          process.env.OPENAI_LIVE_DELEGATION === "1",
-        ),
+        session: sessionConfig(input.data.settings, enableDelegation),
         transport: { type: "webrtc", sdp: input.data.sdp },
       }),
     });

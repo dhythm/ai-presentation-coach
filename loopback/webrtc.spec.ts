@@ -93,3 +93,21 @@ test("映像・音声とイベントをローカルの別Peerに送受信", asyn
   ).toEqual(["ended", "ended"]);
   await peer.close();
 });
+
+test("キーだけでローカルAPIの入力検証に到達し、別オリジンは拒否する", async ({
+  request,
+  baseURL,
+}) => {
+  for (const path of ["/api/session", "/api/report"]) {
+    const local = await request.post(path, {
+      data: {},
+      headers: { origin: baseURL! },
+    });
+    expect(local.status()).toBe(400);
+    const other = await request.post(path, {
+      data: {},
+      headers: { origin: "https://example.com" },
+    });
+    expect(other.status()).toBe(403);
+  }
+});

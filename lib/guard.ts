@@ -1,25 +1,17 @@
-import { timingSafeEqual } from "node:crypto";
-export function authorized(req: Request) {
-  const password = process.env.COACH_PASSWORD;
-  if (!password || password.length < 16) return false;
-  const expected = Buffer.from(
-    "Basic " + Buffer.from("coach:" + password).toString("base64"),
+export function liveEnabled(host: string | null) {
+  return (
+    Boolean(process.env.OPENAI_API_KEY?.trim()) &&
+    /^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$/i.test(host ?? "")
   );
-  const got = Buffer.from(req.headers.get("authorization") || "");
-  return got.length === expected.length && timingSafeEqual(got, expected);
 }
+
 const calls = { session: [] as number[], report: [] as number[] };
 export function guard(req: Request, kind: keyof typeof calls) {
-  if (
-    process.env.COACH_MODE !== "live" ||
-    !process.env.OPENAI_API_KEY ||
-    !authorized(req)
-  )
-    return new Response(null, { status: 403 });
+  const host = req.headers.get("host");
   const origin = req.headers.get("origin");
   if (
-    !origin ||
-    origin !== new URL(req.url).origin ||
+    !liveEnabled(host) ||
+    origin !== new URL(req.url).protocol + "//" + host ||
     !req.headers.get("content-type")?.startsWith("application/json")
   )
     return new Response(null, { status: 403 });

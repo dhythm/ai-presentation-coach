@@ -9,9 +9,9 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
-    command: "pnpm start -H 127.0.0.1 -p 3131",
+    command: "pnpm start -p 3131",
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    env: { COACH_MODE: "mock" },
+    reuseExistingServer: false,
+    env: { OPENAI_API_KEY: "" },
   },
 });

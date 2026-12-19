@@ -207,33 +207,29 @@ describe("GPT-Live WebRTC", () => {
 });
 
 describe("session endpoint", () => {
-  function request(extra = {}, authorized = true) {
-    const origin = "https://coach.example";
-    const password = crypto.randomUUID();
-    vi.stubEnv("COACH_PASSWORD", password);
-    vi.stubEnv("COACH_MODE", "live");
+  function request(extra = {}, origin = "http://localhost:3000") {
     vi.stubEnv("OPENAI_API_KEY", "test-only");
     const body = JSON.stringify({
       sdp: "v=0\r\nm=audio 9\r\nm=video 9\r\na=rtpmap:100 H264/90000",
       settings,
       ...extra,
     });
-    return new Request(origin + "/api/session", {
+    return new Request("http://localhost:3000/api/session", {
       method: "POST",
       body,
       headers: {
         "Content-Type": "application/json",
         "Content-Length": String(Buffer.byteLength(body)),
         origin,
-        authorization: authorized ? "Basic " + btoa("coach:" + password) : "",
+        host: "localhost:3000",
       },
     });
   }
 
-  it("denies unauthenticated callers and model overrides before outbound requests", async () => {
+  it("denies cross-origin callers and model overrides before outbound requests", async () => {
     const post = vi.fn();
     vi.stubGlobal("fetch", post);
-    expect((await POST(request({}, false))).status).toBe(403);
+    expect((await POST(request({}, "https://coach.example"))).status).toBe(403);
     expect((await POST(request({ session: { model: "other" } }))).status).toBe(
       400,
     );

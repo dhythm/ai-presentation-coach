@@ -1,5 +1,7 @@
+import { headers } from "next/headers";
 import Studio from "@/components/Studio";
-export const dynamic = "force-dynamic";
-export default function Page() {
-  return <Studio mock={process.env.COACH_MODE !== "live"} />;
+import { liveEnabled } from "@/lib/guard";
+
+export default async function Page() {
+  return <Studio mock={!liveEnabled((await headers()).get("host"))} />;
 }

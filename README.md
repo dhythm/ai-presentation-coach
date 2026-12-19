@@ -14,7 +14,6 @@ Node.js 24 と pnpm 11.25.0、デスクトップ版 Chrome または Edge を推
 git clone https://github.com/dhythm/ai-presentation-coach.git
 cd ai-presentation-coach
 pnpm install --frozen-lockfile
-cp .env.example .env.local
 pnpm dev
 ```
 
@@ -27,16 +26,17 @@ pnpm dev
 
 ## 実際のプレゼンを練習する
 
-[OpenAI Platform](https://platform.openai.com/api-keys) で専用プロジェクトを用意し、利用モデルの権限、請求設定、予算アラートを確認します。発行したキーは手元の `.env.local` またはホスティング先のシークレットにのみ設定します。
+[OpenAI Platform](https://platform.openai.com/api-keys) で専用プロジェクトを用意し、利用モデルの権限、請求設定、予算アラートを確認します。発行したキーは手元の `.env.local` にのみ設定します。
 
-| 変数 | 既定値 | 用途 |
-|---|---|---|
-| COACH_MODE | mock | 明示的に live にした場合だけ有料APIを有効化 |
-| OPENAI_API_KEY | 空 | サーバー専用プロジェクトキー |
-| COACH_PASSWORD | 空 | live 時に必須。16文字以上のランダムな半角英数字を推奨 |
-| OPENAI_LIVE_DELEGATION | 0 | 1 の場合、複雑な計算を Responses に委譲できる |
+設定する環境変数は **`OPENAI_API_KEY` だけ**です。プロジェクト直下の `.env.local` に次の1行を記入し、値を自分のキーに置き換えてください。
 
-変更後は開発サーバーを再起動します。live ではブラウザのBasic認証でユーザー名 `coach` と設定したパスワードを入力します。設定不足の場合は503で停止します。
+```dotenv
+OPENAI_API_KEY=your_project_api_key
+```
+
+`pnpm dev` を再起動し、[ローカルの設定画面](http://localhost:3000) を開きます。キーが設定されていれば自動的に実APIを使います。ログインやモードの指定は不要です。キーが未設定または空欄ならモックで動作します。シェルにもキーを設定している場合は、モックに戻す際にそちらも解除してください。
+
+練習中の複雑な計算をResponsesに委譲する機能は、追加料金を避けるため既定でオフです（`app/api/session/route.ts` の `enableDelegation`）。練習終了後のAI評価は実APIモードで引き続き有効です。
 
 1. 目的・聴衆は「詳細設定」で編集します。発表言語は日本語または英語です。
 2. [6枚のデモ資料](http://localhost:3000/slides) を「別タブで開く」で開きます。左右キーで移動でき、[5枚目への直リンク](http://localhost:3000/slides?page=5) も使えます。
@@ -104,8 +104,8 @@ sequenceDiagram
 
 [公式モデル料金](https://developers.openai.com/api/docs/models/gpt-live-1.2) の確認時点で音声のみは分あたり0.05米ドル、映像共有中は0.07米ドル、待機は0.02米ドルです。本アプリはアクティブで開始します。映像付き10分で約0.70米ドル、30分で約2.10米ドルです。WebRTC初期化時の音声15秒分は実行時間の料金に充当されます。接続に失敗した場合も費用が発生し得ます。委譲と終了後の [Responses](https://developers.openai.com/api/docs/models/gpt-6-luna) は別料金です。利用前に[最新の料金](https://developers.openai.com/api/docs/pricing)を確認してください。
 
-- ソースの公開と課金環境の公開は別です。キーには NEXT_PUBLIC_ を付けません。Basic認証はHTTPSまたはlocalhost限定で運用し、パスワードを共有しないでください。
-- APIは認証、Origin、JSON、サイズ、スキーマを検証し、サーバーインスタンスごとに各APIを毎分5回に制限します。ブラウザの自動終了は30分です。クライアント側の制限やインメモリの制限は厳密な予算上限にはなりません。外部公開前にはアクセス制御、分散レート制限、予算監視と停止手段を追加してください。
+- ローカル専用です。`pnpm dev` と `pnpm start` は 127.0.0.1 で待ち受けます。キーには NEXT_PUBLIC_ を付けません。ユーザー認証はないため、ポート転送やトンネル経由で外部に公開しないでください。
+- APIはローカルのHost、同一Origin、JSON、サイズ、スキーマを検証し、サーバーインスタンスごとに各APIを毎分5回に制限します。ブラウザの自動終了は30分です。クライアント側の制限やインメモリの制限は厳密な予算上限にはなりません。外部公開前にはアクセス制御、分散レート制限、予算監視と停止手段を追加してください。
 - OpenAIには設定、共有画面、音声、字幕、計測値を送ります。アプリ側で録画・録音・DB保存は行いません。Liveと終了後のResponsesは store を false に指定します。サービス側の保持条件は[データ管理](https://developers.openai.com/api/docs/guides/your-data)を確認してください。機密資料と通知を映さず、保存したMarkdownも適切に管理してください。
 - 共有内容は信頼できない入力として扱います。プロンプトによる防御は完全ではありません。外部操作ツールや業務システムの権限を付与していません。
 
@@ -122,9 +122,9 @@ pnpm e2e
 
 Vitestで字幕・音声指標・タイマー・設定検証・Liveイベント・切断・評価処理を、Playwrightでモックの一連の操作、権限拒否、共有停止、資料操作を検証します。E2Eはビルド済みアプリを127.0.0.1の3131番で起動します。画像を更新するときは `CAPTURE=1 pnpm e2e` を実行します。[1920×1080の画面例](docs/wide.png)もあります。
 
-追加の通信検証は `pnpm exec playwright test -c playwright.loopback.config.ts` です。3132番でテスト専用の認証設定を使い、OpenAIへの接続先をローカルの別ページで模擬します。実際のRTCPeerConnectionで合成音声・映像の受信、字幕と終了処理を検証します。ICE候補を制限する管理ブラウザでは失敗するため、Playwright標準Chromiumで実行してください。
+追加の通信検証は `pnpm exec playwright test -c playwright.loopback.config.ts` です。3132番でダミーのキーを使い、OpenAIへの接続先をローカルの別ページで模擬します。実際のRTCPeerConnectionで合成音声・映像の受信、字幕と終了処理を検証します。ICE候補を制限する管理ブラウザでは失敗するため、Playwright標準Chromiumで実行してください。
 
-VercelではGitHubリポジトリをインポートし、Next.jsの既定ビルドを選びます。初回とPreviewはmockで、キーは不要です。liveはDeployment Protectionなどで利用者を限定した環境だけに設定し、環境変数変更後に再デプロイします。認証プロキシがAuthorizationを上書きしないことを確認します。GitHub ActionsでもAPIキーを使いません。
+Vercelで画面だけを確認する場合は、リポジトリをインポートしてNext.jsの既定ビルドを選択し、APIキーは設定しないでください。ローカル以外のホストではモックで動作します。GitHub Actionsでも実際のAPIキーは使いません。
 
 ### 制約と今後の拡張
 

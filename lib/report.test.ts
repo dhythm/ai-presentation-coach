@@ -91,17 +91,13 @@ describe("report API", () => {
       lines,
       metrics: stats(lines, 90, 20, 70),
     });
-    const password = "example-test-password";
-    vi.stubEnv("COACH_PASSWORD", password);
-    vi.stubEnv("OPENAI_API_KEY", "test-placeholder");
-    return new Request("https://coach.test/api/report", {
+    return new Request("http://127.0.0.1:3132/api/report", {
       method: "POST",
       headers: {
         "content-type": "application/json",
         "content-length": String(Buffer.byteLength(body)),
-        origin: "https://coach.test",
-        authorization:
-          "Basic " + Buffer.from("coach:" + password).toString("base64"),
+        origin: "http://127.0.0.1:3132",
+        host: "127.0.0.1:3132",
       },
       body,
     });
@@ -113,19 +109,19 @@ describe("report API", () => {
   it("does not call the external service in mock mode", async () => {
     const external = vi.fn();
     vi.stubGlobal("fetch", external);
-    vi.stubEnv("COACH_MODE", "mock");
+    vi.stubEnv("OPENAI_API_KEY", "");
     expect((await POST(req())).status).toBe(403);
     expect(external).not.toHaveBeenCalled();
   });
   it("handles incomplete responses without producing a result", async () => {
-    vi.stubEnv("COACH_MODE", "live");
+    vi.stubEnv("OPENAI_API_KEY", "test-placeholder");
     vi.stubGlobal("fetch", async () =>
       Response.json({ status: "incomplete", output: [] }),
     );
     expect((await POST(req())).status).toBe(502);
   });
   it("extracts typed message text and disables Responses storage", async () => {
-    vi.stubEnv("COACH_MODE", "live");
+    vi.stubEnv("OPENAI_API_KEY", "test-placeholder");
     const external = vi.fn<
       (url: string, init: RequestInit) => Promise<Response>
     >(async () =>
